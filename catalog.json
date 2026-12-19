@@ -52,7 +52,7 @@
     {
       "id": "MAIN-4",
       "title": "이미지 차단·대체(자동 제거에서만): 자동 제거 모드이고 전체 토글 ON일 때만, 모든 사이트에서 카테고리에 해당하는 이미지를 대체 이미지로 바꾼다. 토글 OFF·카테고리 해제·수동 제거 모드에서는 원본 이미지를 건드리지 않는다",
-      "status": "reconfirm",
+      "status": "confirmed",
       "priority": 4,
       "dependsOn": [
         "MAIN-2"

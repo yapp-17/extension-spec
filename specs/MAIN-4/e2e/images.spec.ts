@@ -63,6 +63,18 @@ async function setSettings(opts: { off?: boolean; uncheck?: string[] }) {
   await p.close();
 }
 
+async function setRemovalMode(value: string | null) {
+  const p = await context.newPage();
+  await p.goto(`chrome-extension://${extId}/popup.html`);
+  await p.evaluate(
+    (v) => (v === null ? chrome.storage.local.remove('removalMode') : chrome.storage.local.set({ removalMode: v })),
+    value,
+  );
+  const stored = await p.evaluate(async () => (await chrome.storage.local.get('removalMode')).removalMode ?? null);
+  expect(stored).toBe(value);
+  await p.close();
+}
+
 const info = (page: Page, id: string) =>
   page.evaluate((i) => {
     const im = document.getElementById(i) as HTMLImageElement;
@@ -130,11 +142,13 @@ test('카테고리별 대표 키워드와 대소문자 무시', async () => {
      <img id="carol" src="/img/q2.png" alt="징글벨 합창">
      <img id="ad" src="/img/q3.png" alt="연말 특가">
      <img id="emo" src="/img/q4.png" alt="🎄">
-     <img id="up" src="/img/q5.png" alt="XMAS Party">`,
+     <img id="up" src="/img/q5.png" alt="XMAS Party">
+     <img id="cd" src="/img/q6.png" alt="크리스마스 데이트">
+     <img id="solo" src="/img/q7.png" alt="솔로탈출 파티">`,
   );
   const page = await context.newPage();
   await page.goto(url);
-  for (const id of ['couple', 'carol', 'ad', 'emo', 'up']) await expectReplaced(page, id);
+  for (const id of ['couple', 'carol', 'ad', 'emo', 'up', 'cd', 'solo']) await expectReplaced(page, id);
 });
 
 test('키워드 없는 이미지와 영문 오탐 케이스는 그대로다', async () => {
@@ -251,4 +265,83 @@ test('매니페스트: all_urls 메인 프레임 콘텐츠 스크립트와 web_a
   expect(cs.some((c) => (c.matches ?? []).includes('<all_urls>'))).toBe(true);
   expect(cs.every((c) => c.all_frames !== true)).toBe(true);
   expect((m.web_accessible_resources ?? []).length).toBeGreaterThan(0);
+});
+
+const addDynamic = (page: Page, id: string, alt: string) =>
+  page.evaluate(
+    ([i, a]) => {
+      const im = document.createElement('img');
+      im.id = i;
+      im.alt = a;
+      im.src = `/img/${i}.png`;
+      document.getElementById('root')!.appendChild(im);
+    },
+    [id, alt],
+  );
+
+test('수동 제거 모드에서는 원본 유지, 자동으로 바꾸면 대체된다', async () => {
+  const url = await serve('k', `<img id="x" src="/img/k1.png" alt="크리스마스 트리">`);
+  await setRemovalMode('manual');
+  const page = await context.newPage();
+  await page.goto(url);
+  await settle(page);
+  await expectUntouched(page, 'x', '/img/k1.png');
+  await page.close();
+
+  await setRemovalMode('auto');
+  const page2 = await context.newPage();
+  await page2.goto(url);
+  await expectReplaced(page2, 'x');
+});
+
+test('수동 제거 모드에서 동적으로 추가된 이미지도 그대로다', async () => {
+  const url = await serve('l', `<div id="root"></div>`);
+  await setRemovalMode('manual');
+  const page = await context.newPage();
+  await page.goto(url);
+  await settle(page);
+  await addDynamic(page, 'dynm', 'Christmas');
+  await settle(page);
+  await expectUntouched(page, 'dynm', '/img/dynm.png');
+  await page.close();
+
+  await setRemovalMode('auto');
+  const page2 = await context.newPage();
+  await page2.goto(url);
+  await settle(page2);
+  await addDynamic(page2, 'dynm', 'Christmas');
+  await expectReplaced(page2, 'dynm');
+});
+
+test('removalMode 가 없거나 알 수 없는 값이면 자동 제거로 동작한다', async () => {
+  const url = await serve('m', `<img id="x" src="/img/m1.png" alt="크리스마스 트리">`);
+  await setRemovalMode('foo');
+  const page = await context.newPage();
+  await page.goto(url);
+  await expectReplaced(page, 'x');
+  await page.close();
+
+  await setRemovalMode(null);
+  const page2 = await context.newPage();
+  await page2.goto(url);
+  await expectReplaced(page2, 'x');
+});
+
+test('한글 오탐 키워드는 바뀌지 않고 데이트 코스·솔로 탈출은 대체된다', async () => {
+  const url = await serve(
+    'n',
+    `<img id="ctl" src="/img/r0.png" alt="데이트 코스">
+     <img id="solo" src="/img/r1.png" alt="솔로 탈출">
+     <img id="up" src="/img/r2.png" alt="업데이트 안내">
+     <img id="trg" src="/img/r3.png" alt="트리거 설정">
+     <img id="dt" src="/img/r4.png" alt="데이트">`,
+  );
+  const page = await context.newPage();
+  await page.goto(url);
+  await expectReplaced(page, 'ctl');
+  await expectReplaced(page, 'solo');
+  await settle(page);
+  await expectUntouched(page, 'up', '/img/r2.png');
+  await expectUntouched(page, 'trg', '/img/r3.png');
+  await expectUntouched(page, 'dt', '/img/r4.png');
 });

@@ -1,6 +1,6 @@
 # MAIN-4 인수 조건
 
-(기본 설정: 토글 ON, 4개 카테고리 모두 체크. 모든 페이지는 `http://` 일반 페이지의 메인 프레임이다.)
+(기본 설정: 토글 ON, 4개 카테고리 모두 체크, 제거 모드 자동(`removalMode` 없음). 모든 페이지는 `http://` 일반 페이지의 메인 프레임이다.)
 
 1. 토글 ON·모두 체크일 때, 페이지의 `<img alt="크리스마스 트리">` 는 로드 후 `currentSrc` 가 `chrome-extension://` 로 시작하고 `naturalWidth > 0` 이다.
 2. 키워드가 `title`, `src` 파일명(`xmas_tree.png`), `srcset` 에만 있는 이미지도 대체된다.
@@ -15,3 +15,7 @@
 11. (예외) 같은 페이지 안 `<iframe>` 내부의 키워드 이미지는 바뀌지 않는다.
 12. (예외) CSS `background-image` 로만 표시되는 키워드 요소는 바뀌지 않는다.
 13. 매니페스트의 콘텐츠 스크립트 `matches` 에 `<all_urls>` 가 있고 `all_frames` 가 `true` 가 아니며, `web_accessible_resources` 가 있다.
+14. (예외) 수동 제거 모드(`chrome.storage.local` 의 `removalMode` = `"manual"`)에서 연 페이지의 키워드 이미지는 토글 ON·모두 체크여도 `src` 가 원래 그대로이고 `currentSrc` 가 `chrome-extension://` 로 시작하지 않는다. `removalMode` 를 `"auto"` 로 바꾸고 새로 로드하면 같은 이미지가 대체된다.
+15. (예외) 수동 제거 모드에서 로드 후 동적으로 추가된 키워드 이미지도 바뀌지 않는다.
+16. `removalMode` 가 없거나 알 수 없는 값(`"foo"`)이면 자동 제거로 동작해 키워드 이미지가 대체된다.
+17. (예외) `alt="업데이트 안내"`, `alt="트리거 설정"`, `alt="데이트"` 의 이미지는 바뀌지 않는다. `alt="데이트 코스"`, `alt="솔로 탈출"`, `alt="크리스마스 데이트"`, `alt="솔로탈출 파티"` 의 이미지는 대체된다.
