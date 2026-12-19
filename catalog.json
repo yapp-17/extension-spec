@@ -32,14 +32,20 @@
     {
       "id": "MAIN-3",
       "title": "텍스트 차단·대체: 모든 사이트(\u003call_urls\u003e)에서 카테고리별 키워드 규칙으로 텍스트 콘텐츠를 판별해 대체 문구로 바꾼다. 전체 토글 OFF 또는 카테고리 해제 시 해당 콘텐츠는 건드리지 않는다",
-      "status": "confirmed",
+      "status": "verified",
       "priority": 3,
       "dependsOn": [
         "MAIN-2"
       ],
       "sources": [
         "plan/main.md"
-      ]
+      ],
+      "evidence": {
+        "rev": "494fa0e3f395652929ca39dc37be71ac9ac05071",
+        "contractHash": "673b84f98532f196",
+        "e2eHash": "f0ae933bc3cab69b",
+        "at": "2026-12-19T05:49:08Z"
+      }
     },
     {
       "id": "MAIN-4",
