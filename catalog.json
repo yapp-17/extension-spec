@@ -38,7 +38,7 @@
     {
       "id": "MAIN-4",
       "title": "이미지 차단·대체: 모든 사이트에서 카테고리에 해당하는 이미지를 대체 이미지로 바꾼다. 토글 OFF·카테고리 해제 시 건드리지 않는다",
-      "status": "registered",
+      "status": "confirmed",
       "priority": 4,
       "dependsOn": [
         "MAIN-2"
