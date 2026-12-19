@@ -50,14 +50,20 @@
     {
       "id": "MAIN-4",
       "title": "이미지 차단·대체: 모든 사이트에서 카테고리에 해당하는 이미지를 대체 이미지로 바꾼다. 토글 OFF·카테고리 해제 시 건드리지 않는다",
-      "status": "confirmed",
+      "status": "verified",
       "priority": 4,
       "dependsOn": [
         "MAIN-2"
       ],
       "sources": [
         "plan/main.md"
-      ]
+      ],
+      "evidence": {
+        "rev": "28bab67b9935ae4827e9e39fad20f289fc658ba3",
+        "contractHash": "d8f8394a5c1436e7",
+        "e2eHash": "1a045b9be5cfcc6a",
+        "at": "2026-12-19T06:06:51Z"
+      }
     },
     {
       "id": "MAIN-5",
