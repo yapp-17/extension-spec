@@ -1,7 +1,7 @@
 {
   "adapter": "wxt",
   "checks": [
-    {"name": "install", "run": ["pnpm", "install", "--no-frozen-lockfile"]},
+    {"name": "install", "run": ["pnpm", "install", "--frozen-lockfile"]},
     {"name": "typecheck", "run": ["pnpm", "run", "compile"]},
     {"name": "unit", "run": ["pnpm", "run", "test"], "timeout": "10m"},
     {"name": "build", "run": ["pnpm", "run", "build"], "timeout": "10m"}
