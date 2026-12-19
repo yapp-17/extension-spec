@@ -4,7 +4,7 @@
     {
       "id": "MAIN-1",
       "title": "팝업 화면: 제목 X-MAS OFF, 전체 ON/OFF 토글, 켜짐 상태 문구, '차단하고 싶은 콘텐츠' 카테고리 체크박스 4개(크리스마스·커플 콘텐츠·캐럴·크리스마스 광고) 표시",
-      "status": "registered",
+      "status": "confirmed",
       "priority": 1,
       "dependsOn": [],
       "sources": [
