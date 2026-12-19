@@ -1,5 +1,66 @@
 {
   "version": 1,
-  "requirements": [],
-  "sourceHashes": {}
+  "requirements": [
+    {
+      "id": "MAIN-1",
+      "title": "팝업 화면: 제목 X-MAS OFF, 전체 ON/OFF 토글, 켜짐 상태 문구, '차단하고 싶은 콘텐츠' 카테고리 체크박스 4개(크리스마스·커플 콘텐츠·캐럴·크리스마스 광고) 표시",
+      "status": "registered",
+      "priority": 1,
+      "dependsOn": [],
+      "sources": [
+        "plan/main.md"
+      ]
+    },
+    {
+      "id": "MAIN-2",
+      "title": "설정 저장: 설치 직후 토글 ON·모든 카테고리 체크가 기본값이며, 토글·카테고리 변경이 chrome.storage에 저장되어 브라우저를 다시 열어도 유지됨",
+      "status": "registered",
+      "priority": 2,
+      "dependsOn": [
+        "MAIN-1"
+      ],
+      "sources": [
+        "plan/main.md"
+      ]
+    },
+    {
+      "id": "MAIN-3",
+      "title": "텍스트 차단·대체: 모든 사이트(\u003call_urls\u003e)에서 카테고리별 키워드 규칙으로 텍스트 콘텐츠를 판별해 대체 문구로 바꾼다. 전체 토글 OFF 또는 카테고리 해제 시 해당 콘텐츠는 건드리지 않는다",
+      "status": "registered",
+      "priority": 3,
+      "dependsOn": [
+        "MAIN-2"
+      ],
+      "sources": [
+        "plan/main.md"
+      ]
+    },
+    {
+      "id": "MAIN-4",
+      "title": "이미지 차단·대체: 모든 사이트에서 카테고리에 해당하는 이미지를 대체 이미지로 바꾼다. 토글 OFF·카테고리 해제 시 건드리지 않는다",
+      "status": "registered",
+      "priority": 4,
+      "dependsOn": [
+        "MAIN-2"
+      ],
+      "sources": [
+        "plan/main.md"
+      ]
+    },
+    {
+      "id": "MAIN-5",
+      "title": "실시간 반영: 설정을 바꾸면 이미 열려 있는 페이지에도 새로고침 없이 차단·복원이 반영된다",
+      "status": "registered",
+      "priority": 5,
+      "dependsOn": [
+        "MAIN-3"
+      ],
+      "sources": [
+        "plan/main.md"
+      ]
+    }
+  ],
+  "sourceHashes": {
+    "plan/main.md": "bc01dbaaea233d13ce20aac0c432c8fc6a686c09b4be56f7fcf086f411cdaedf"
+  }
 }
