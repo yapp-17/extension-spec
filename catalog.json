@@ -20,20 +20,14 @@
     {
       "id": "MAIN-2",
       "title": "설정 저장: 설치 직후 토글 ON·모든 카테고리 체크가 기본값이며, 토글·카테고리 변경이 chrome.storage에 저장되어 브라우저를 다시 열어도 유지됨",
-      "status": "verified",
+      "status": "confirmed",
       "priority": 2,
       "dependsOn": [
         "MAIN-1"
       ],
       "sources": [
         "plan/main.md"
-      ],
-      "evidence": {
-        "rev": "494fa0e3f395652929ca39dc37be71ac9ac05071",
-        "contractHash": "ea6131a70b2cd4f2",
-        "e2eHash": "2d9a71472979b542",
-        "at": "2026-12-19T05:48:52Z"
-      }
+      ]
     },
     {
       "id": "MAIN-3",
