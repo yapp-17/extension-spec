@@ -50,7 +50,7 @@
     {
       "id": "MAIN-5",
       "title": "실시간 반영: 설정을 바꾸면 이미 열려 있는 페이지에도 새로고침 없이 차단·복원이 반영된다",
-      "status": "registered",
+      "status": "confirmed",
       "priority": 5,
       "dependsOn": [
         "MAIN-3"
