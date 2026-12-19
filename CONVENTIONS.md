@@ -10,7 +10,10 @@
 ## 스택
 
 - 프레임워크는 [WXT](https://wxt.dev), 언어는 TypeScript(strict) 이다.
-- 패키지 매니저는 pnpm 이다. `package.json` 에 `packageManager` 를 고정하고 `pnpm-lock.yaml` 을 커밋한다. 의존성은 필요한 만큼만 추가하고, 추가한 이유를 PR 본문에 적는다.
+- 패키지 매니저는 pnpm 이다. `package.json` 에 `packageManager` 를 고정하고 `pnpm-lock.yaml` 을 커밋한다.
+- **의존성은 사람이 추가한다.** 구현 세션은 pnpm 을 실행할 수 없어 락 파일을 갱신하지 못하고, 검증은 `pnpm install --frozen-lockfile` 이라 `package.json` 만 고치면 설치가 실패한다. 구현 중 새 의존성이 필요하면 `package.json` 을 고치지 말고 **질문 이슈로** 어떤 패키지가 왜 필요한지 묻는다. 이미 들어 있는 것으로 해결할 수 있는지 먼저 확인한다.
+  - 런타임: `react`, `react-dom`
+  - 개발: `wxt`, `@wxt-dev/module-react`, `typescript`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@types/react`, `@types/react-dom`
 - UI 프레임워크는 react로 한다.
 - 스타일링은 필요하면 질문 이슈로 묻는다.
 
@@ -26,7 +29,8 @@
 
 ## 테스트
 
-- 단위 테스트는 Vitest 로 소스 옆(`*.test.ts`)에 둔다. 브라우저 API 는 가짜로 대체한다.
+- 단위 테스트는 Vitest 로 소스 옆(`*.test.ts`)에 둔다. 브라우저 API 는 `wxt/testing/fake-browser` 의 가짜로 대체한다(`vitest.config.ts` 에 `WxtVitest` 설정이 있다).
+- DOM·React 를 쓰는 테스트는 파일 맨 위에 `// @vitest-environment jsdom` 을 둔다. 기준 예시는 개발 저장소 `testing/dom.test.ts`, `testing/react.test.tsx` 이다.
 - E2E 는 스펙의 `specs/<ID>/e2e/*.spec.ts` 에 Playwright(TypeScript)로 쓴다. 개발 저장소에 두지 않는다.
   - 확장은 환경변수 `EXTENSION_PATH`(빌드된 확장 경로)를 `chromium.launchPersistentContext` 의 `--disable-extensions-except` 와 `--load-extension` 으로 올린다.
   - `channel: 'chromium'` 을 쓰고 `headless` 를 켜지 않는다. 확장은 헤드풀 Chromium 이 필요하다.
