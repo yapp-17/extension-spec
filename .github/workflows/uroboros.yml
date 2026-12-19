@@ -39,13 +39,13 @@ jobs:
     # 킬 스위치: 저장소 변수 UROBOROS_ENABLED 가 'true' 일 때만 실행한다(기본 꺼짐). AI 세션은 비용이 든다.
     if: ${{ vars.UROBOROS_ENABLED == 'true' }}
     # 도구 버전은 uses 의 ref 와 tool-ref 를 같게 고정한다(태그 권장). main 을 쓰면 도구가 바뀔 때 운영 중인 순환이 바뀐다.
-    uses: pdh9523/uroboros-graph/.github/workflows/cycle.yml@v0.1.0
+    uses: pdh9523/uroboros-graph/.github/workflows/cycle.yml@v0.1.1
     with:
       dev-repo: yapp-17/extension
       fe-repo: ""
       plan-dir: plan
       tool-repo: pdh9523/uroboros-graph
-      tool-ref: v0.1.0
+      tool-ref: v0.1.1
       nodes: ${{ github.event.inputs.nodes || github.event.client_payload.nodes || 'upstream,spec-drive,dev,verify,audit' }}
       model: ${{ vars.UROBOROS_MODEL }}
       # 새로 결정할 것이 생기면 현황 이슈에 멘션할 사용자명(쉼표로 구분). 비우면 멘션 없이 코멘트만 달린다.
@@ -56,4 +56,8 @@ jobs:
       passes: ${{ vars.UROBOROS_PASSES || '4' }}
       # dev 노드의 GitHub 필수 상태 검사 확인(on|off). 필수 검사를 쓰지 않고 토큰에 검사 읽기 권한을 주지 않았다면 off.
       required-checks: ${{ vars.UROBOROS_REQUIRED_CHECKS || 'on' }}
-    secrets: inherit
+    # inherit 는 소유자가 다른 도구 저장소에는 값을 넘기지 않아 하나씩 넘긴다. claude 인증은 둘 중 있는 것 하나면 된다.
+    secrets:
+      UROBOROS_TOKEN: ${{ secrets.UROBOROS_TOKEN }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

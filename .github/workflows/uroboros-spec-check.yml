@@ -12,9 +12,11 @@ permissions:
 jobs:
   check:
     # 도구 버전은 uses 의 ref 와 tool-ref 를 같게 고정한다(태그 권장).
-    uses: pdh9523/uroboros-graph/.github/workflows/spec-check.yml@v0.1.0
+    uses: pdh9523/uroboros-graph/.github/workflows/spec-check.yml@v0.1.1
     with:
       base-ref: ${{ github.base_ref }}
       tool-repo: pdh9523/uroboros-graph
-      tool-ref: v0.1.0
-    secrets: inherit
+      tool-ref: v0.1.1
+    # inherit 는 소유자가 다른 도구 저장소에는 값을 넘기지 않아 하나씩 넘긴다.
+    secrets:
+      UROBOROS_TOKEN: ${{ secrets.UROBOROS_TOKEN }}
