@@ -5,11 +5,13 @@ import path from 'node:path';
 
 const EXTENSION_PATH = process.env.EXTENSION_PATH!;
 
+const REPLACEMENT = '차단된 콘텐츠입니다';
+
 const KEYWORDS: Record<string, string[]> = {
-  '크리스마스': ['크리스마스', '성탄', '산타', 'christmas', 'xmas', 'santa'],
-  '커플 콘텐츠': ['커플', '솔로 탈출', '데이트 코스', '연인', 'couple'],
-  '캐럴': ['캐럴', 'carol', '징글벨', 'jingle bells'],
-  '크리스마스 광고': ['크리스마스 세일', '크리스마스 특가', '연말 특가', 'christmas sale'],
+  '크리스마스': ['크리스마스', '메리크리스마스', '성탄', '크리스마스이브', '산타', '루돌프', 'christmas', 'xmas', 'merry christmas', 'christmas tree', 'santa', 'rudolph', '🎄', '🎅'],
+  '커플 콘텐츠': ['커플', '연인', '남자친구', '여자친구', '남친', '여친', 'couple', '솔로 탈출', '솔로탈출', '데이트 코스', '크리스마스 데이트'],
+  '캐럴': ['캐럴', '캐롤', '징글벨', 'carol', 'jingle bells'],
+  '크리스마스 광고': ['크리스마스 세일', '크리스마스 특가', '연말 특가', '홀리데이 세일', 'christmas sale', 'xmas sale', 'holiday sale'],
 };
 const ALL_KEYWORDS = Object.values(KEYWORDS).flat();
 
@@ -33,7 +35,7 @@ test.afterEach(async () => {
   await context.close().catch(() => {});
 });
 
-async function configure(opts: { on?: boolean; unchecked?: string[] }) {
+async function configure(opts: { on?: boolean; unchecked?: string[]; removalMode?: unknown }) {
   const p = await context.newPage();
   await p.goto(`chrome-extension://${extId}/popup.html`);
   const toggle = p.getByTestId('master-toggle');
@@ -48,9 +50,15 @@ async function configure(opts: { on?: boolean; unchecked?: string[] }) {
     await expect(cb).not.toBeChecked();
   }
   // 저장이 기록될 때까지 기다린다(키 구조는 구현 비공개).
-  await expect
-    .poll(() => p.evaluate(async () => Object.keys(await chrome.storage.local.get(null)).length))
-    .toBeGreaterThan(0);
+  if (opts.on === false || (opts.unchecked ?? []).length > 0) {
+    await expect
+      .poll(() => p.evaluate(async () => Object.keys(await chrome.storage.local.get(null)).length))
+      .toBeGreaterThan(0);
+  }
+  if ('removalMode' in opts) {
+    // 제거 모드 저장 계약: chrome.storage.local 의 removalMode 에 직접 기록한다.
+    await p.evaluate((v) => chrome.storage.local.set({ removalMode: v }), opts.removalMode);
+  }
   await p.close();
 }
 
@@ -72,18 +80,8 @@ async function settle(page: Page) {
 
 const text = (page: Page, sel: string) => page.locator(sel).first().innerText();
 
-function containsKeyword(s: string) {
-  const l = s.toLowerCase();
-  return ALL_KEYWORDS.some((k) => l.includes(k.toLowerCase()));
-}
-
 async function expectReplaced(page: Page, sel: string) {
-  await expect
-    .poll(async () => {
-      const t = (await text(page, sel)).trim();
-      return t.length > 0 && !containsKeyword(t);
-    })
-    .toBe(true);
+  await expect.poll(async () => (await text(page, sel)).trim()).toBe(REPLACEMENT);
 }
 
 test('AC-1,9: 기본 설정에서 키워드 문단이 대체되고 요소는 남는다', async () => {
@@ -93,7 +91,13 @@ test('AC-1,9: 기본 설정에서 키워드 문단이 대체되고 요소는 남
   expect(await text(page, '#k')).toBe('평범한 문장');
 });
 
-test('AC-2: 최소 보장 키워드 전부 대체', async () => {
+test('AC-24: 한글 키워드는 조사가 붙어도 대체', async () => {
+  const page = await open('http://josa.example.test/', '<p id="a">크리스마스를 기다린다</p><p id="b">커플이 늘었다</p>');
+  await expectReplaced(page, '#a');
+  await expectReplaced(page, '#b');
+});
+
+test('AC-2,23: 최소 보장 키워드 전부 대체', async () => {
   const items = ALL_KEYWORDS.map((k, i) => `<p id="k${i}">앞 ${k} 뒤</p>`).join('');
   const page = await open('http://kw.example.test/', items);
   for (let i = 0; i < ALL_KEYWORDS.length; i++) await expectReplaced(page, `#k${i}`);
@@ -204,4 +208,61 @@ test('AC-16: 권한은 storage 외에 추가되지 않고 <all_urls> 에 매칭�
   expect(perms).toEqual(['storage']);
   const scripts = await p.evaluate(() => chrome.runtime.getManifest().content_scripts ?? []);
   expect(scripts.some((s) => (s.matches ?? []).includes('<all_urls>'))).toBe(true);
+});
+
+test('AC-17: removalMode=manual 이면 텍스트를 바꾸지 않는다', async () => {
+  await configure({ removalMode: 'manual' });
+  const page = await open('http://manual.example.test/', '<p id="t">크리스마스 세일 산타</p>');
+  await settle(page);
+  expect(await text(page, '#t')).toBe('크리스마스 세일 산타');
+});
+
+test('AC-18: removalMode 가 없거나 auto/알 수 없는 값이면 자동 제거', async () => {
+  // 값 없음(최초 상태)
+  let page = await open('http://mode0.example.test/', '<p id="t">크리스마스</p>');
+  await expectReplaced(page, '#t');
+  await page.close();
+  for (const [i, v] of (['auto', 'unknown'] as const).entries()) {
+    await configure({ removalMode: v });
+    page = await open(`http://mode${i + 1}.example.test/`, '<p id="t">크리스마스</p>');
+    await expectReplaced(page, '#t');
+    await page.close();
+  }
+});
+
+test('AC-19: removalMode=auto 여도 토글 OFF 이면 바뀌지 않는다', async () => {
+  await configure({ on: false, removalMode: 'auto' });
+  const page = await open('http://autooff.example.test/', '<p id="t">크리스마스</p>');
+  await settle(page);
+  expect(await text(page, '#t')).toBe('크리스마스');
+});
+
+test('AC-20: 영문 단어 경계', async () => {
+  const page = await open(
+    'http://wb.example.test/',
+    '<p id="ctl">xmas_tree</p><p id="a">Santander bank</p><p id="b">scarol</p><p id="c">Merry-Christmas</p><p id="d">jingle_bells</p>',
+  );
+  await expectReplaced(page, '#ctl');
+  await expectReplaced(page, '#c');
+  await expectReplaced(page, '#d');
+  expect(await text(page, '#a')).toBe('Santander bank');
+  expect(await text(page, '#b')).toBe('scarol');
+});
+
+test('AC-21: a couple of 는 제외, 단독 couple 은 대체', async () => {
+  const page = await open(
+    'http://cp.example.test/',
+    '<p id="ctl">couple</p><p id="a">a couple of apples</p><p id="b">A Couple Of days</p>',
+  );
+  await expectReplaced(page, '#ctl');
+  expect(await text(page, '#a')).toBe('a couple of apples');
+  expect(await text(page, '#b')).toBe('A Couple Of days');
+});
+
+test('AC-22: 삭제된 트리·데이트와 한글 오탐 단어는 대체하지 않는다', async () => {
+  const words = ['트리', '데이트', '업데이트', '트리거', '스트리밍', '엔트리', '스트리트'];
+  const items = words.map((w, i) => `<p id="n${i}">${w} 안내</p>`).join('');
+  const page = await open('http://fp.example.test/', `<p id="ctl">산타</p>${items}`);
+  await expectReplaced(page, '#ctl');
+  for (let i = 0; i < words.length; i++) expect(await text(page, `#n${i}`)).toBe(`${words[i]} 안내`);
 });
