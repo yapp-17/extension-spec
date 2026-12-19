@@ -1,0 +1,41 @@
+# 프로젝트 규약
+
+사람이 확정한 규약이다. AI 세션(스펙 작성·구현·감사)이 매번 읽는다. 여기 없는 결정이 필요하면 AI 는 임의로 정하지 않고 질문 이슈를 올린다. 답변이 병합되면 이 파일에 추가한다.
+
+## 프로젝트
+
+- 브라우저 확장 프로그램. 개발 저장소: `yapp-17/extension`
+- 대상 브라우저는 Chromium(Chrome) 이다. Manifest V3.
+
+## 스택
+
+- 프레임워크는 [WXT](https://wxt.dev), 언어는 TypeScript(strict) 이다.
+- 패키지 매니저는 pnpm 이다. `package.json` 에 `packageManager` 를 고정하고 `pnpm-lock.yaml` 을 커밋한다. 의존성은 필요한 만큼만 추가하고, 추가한 이유를 PR 본문에 적는다.
+- UI 프레임워크는 react로 한다.
+- 스타일링은 필요하면 질문 이슈로 묻는다.
+
+## 스크립트(`package.json`)
+
+게이트와 검증이 아래 이름을 그대로 부른다. 이름을 바꾸지 않는다.
+
+| 스크립트 | 내용 |
+|---|---|
+| `build` | `wxt build` — 산출물은 `.output/chrome-mv3` |
+| `compile` | `tsc --noEmit` |
+| `test` | 단위 테스트(Vitest) |
+
+## 테스트
+
+- 단위 테스트는 Vitest 로 소스 옆(`*.test.ts`)에 둔다. 브라우저 API 는 가짜로 대체한다.
+- E2E 는 스펙의 `specs/<ID>/e2e/*.spec.ts` 에 Playwright(TypeScript)로 쓴다. 개발 저장소에 두지 않는다.
+  - 확장은 환경변수 `EXTENSION_PATH`(빌드된 확장 경로)를 `chromium.launchPersistentContext` 의 `--disable-extensions-except` 와 `--load-extension` 으로 올린다.
+  - `channel: 'chromium'` 을 쓰고 `headless` 를 켜지 않는다. 확장은 헤드풀 Chromium 이 필요하다.
+  - 확장 ID 는 서비스 워커 URL(`chrome-extension://<id>/…`)에서 얻는다.
+  - 고정 대기(`waitForTimeout`)와 외부 네트워크에 기대지 않는다.
+
+## 구조와 보안
+
+- WXT 규약을 따른다: `entrypoints/`(background, content, popup 등), `utils/`, `components/`, `public/`.
+- `manifest` 의 권한(`permissions`, `host_permissions`)은 요구사항이 필요로 하는 최소만 요청한다. 권한을 늘리는 변경은 PR 본문에 이유를 적는다.
+- 원격 코드를 내려받아 실행하지 않는다(MV3 금지 사항).
+- 비밀(토큰, API 키)을 저장소에 두지 않는다.
