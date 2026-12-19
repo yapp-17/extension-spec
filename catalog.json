@@ -26,7 +26,7 @@
     {
       "id": "MAIN-3",
       "title": "텍스트 차단·대체: 모든 사이트(\u003call_urls\u003e)에서 카테고리별 키워드 규칙으로 텍스트 콘텐츠를 판별해 대체 문구로 바꾼다. 전체 토글 OFF 또는 카테고리 해제 시 해당 콘텐츠는 건드리지 않는다",
-      "status": "registered",
+      "status": "confirmed",
       "priority": 3,
       "dependsOn": [
         "MAIN-2"
