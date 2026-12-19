@@ -72,7 +72,7 @@
     {
       "id": "MAIN-6",
       "title": "제거 모드 선택: 팝업에 '제거 모드'(자동 제거/수동 제거) 선택지를 두고, 설치 직후 기본값은 자동 제거다. 모드를 바꿔도 전체 토글·카테고리 체크는 바뀌지 않으며, 모드는 chrome.storage에 저장되어 브라우저를 다시 열어도 유지된다",
-      "status": "registered",
+      "status": "confirmed",
       "priority": 6,
       "dependsOn": [
         "MAIN-2"
